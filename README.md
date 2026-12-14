@@ -59,7 +59,15 @@ cmake --build build --target UrielSnapshot
 build/UrielSnapshot_artefacts/Release/UrielSnapshot out.png song.wav 1 0
 ```
 
-Add `--frames` and give a folder instead of `out.png` to get every frame and the processed audio.
+Add `--frames` and give a folder instead of `out.png` to get every frame and a 24-bit stereo `audio.wav`. Choose a new output name on a volume that supports hard links. The renderer refuses to replace an existing PNG or WAV. If a render stops partway through, completed frames may remain. Retry in a fresh folder.
+
+**En français** · Choisissez un nouveau nom de fichier ou un dossier vide sur un volume qui prend en charge les liens physiques. Le rendu conserve les fichiers existants. Après une interruption, certains fichiers PNG peuvent déjà être présents. Relancez le rendu dans un nouveau dossier.
+
+The [offline export tests](Tools/test_snapshot.py) generate a stereo clip one sample longer than a video frame at 48 kHz. They check the final sample count, both images and existing-file protection, including an output path that points to the recording itself.
+
+```bash
+python3 Tools/test_snapshot.py build/UrielSnapshot_artefacts/Release/UrielSnapshot
+```
 
 ## Checking bypass timing
 

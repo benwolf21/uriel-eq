@@ -16,5 +16,6 @@ jobs:
           ref: '8.0.12'
           path: JUCE
       - run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_PATH="$GITHUB_WORKSPACE/JUCE"
-      - run: cmake --build build --target UrielBandTests -j 4
+      - run: cmake --build build --target UrielBandTests UrielSnapshot -j 4
       - run: ./build/UrielBandTests_artefacts/Release/UrielBandTests
+      - run: python3 Tools/test_snapshot.py ./build/UrielSnapshot_artefacts/Release/UrielSnapshot
