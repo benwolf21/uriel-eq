@@ -14,6 +14,8 @@ A raw acoustic guitar take I recorded, first bypassed, then through Uriel. Both 
 
 <a href="docs/uriel-ad.mp4"><img src="docs/watch.png" alt="Play the video: a raw guitar take, bypassed, then through Uriel" width="100%"></a>
 
+**[How much bass survives the Vocal Air low cut?](docs/vocal-air.md)** At 50 Hz, LINEAR left 2.89 dB more signal than normal mode in a controlled test. See the measurements, the listening check and the code behind the comparison.
+
 ## What it does
 
 - **Up to 24 bands** on one curve: bell, low and high shelf, low and high cut, notch and band-pass, drawn over the live spectrum.
