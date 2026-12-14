@@ -10,7 +10,7 @@ An equalizer plug-in for macOS that I designed and built: up to 24 bands, linear
 
 A raw acoustic guitar take I recorded, first bypassed, then through Uriel. Both halves play at the same loudness, so what changes is the EQ, not the volume.
 
-https://github.com/benwolf21/uriel/raw/main/docs/uriel-ad.mp4
+<a href="docs/uriel-ad.mp4"><img src="docs/watch.png" alt="Play the video: a raw guitar take, bypassed, then through Uriel" width="100%"></a>
 
 ## What it does
 
