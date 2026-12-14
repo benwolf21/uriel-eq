@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/hero.png" alt="Uriel: an equalizer plug-in with a live spectrum and up to 24 bands" width="100%">
+  <img src="docs/hero.png" alt="Uriel EQ: an equalizer plug-in with a live spectrum and up to 24 bands" width="100%">
 </p>
 
-# Uriel
+# Uriel EQ
 
 An equalizer plug-in for macOS that I designed and built: up to 24 bands, linear phase, dynamic EQ, and a resonance tamer that listens while it plays. Built with JUCE in C++20, as AU, VST3 and a standalone app.
 
