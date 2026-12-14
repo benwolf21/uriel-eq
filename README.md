@@ -60,3 +60,9 @@ build/UrielSnapshot_artefacts/Release/UrielSnapshot out.png song.wav 1 0
 ```
 
 Add `--frames` and give a folder instead of `out.png` to get every frame and the processed audio.
+
+## Checking bypass timing
+
+Build and run the `UrielBandTests` target using the [macOS test workflow](.github/workflows/tests.yml). The stereo test feeds different signals into each channel and compares every sample with the input delayed by the latency reported at setup. It checks the leading silence and the delayed tail in both normal and linear-phase modes at 44.1, 48 and 96 kHz. A separate 48 kHz run includes 65,536-frame offline blocks.
+
+This caught two defects. At the default oversampling setting the processor reported 47 samples at setup and 58 after the first block. A block as long as the delay buffer could also skip compensation entirely. These checks exercise the processor offline. Host automation and listening tests remain separate.

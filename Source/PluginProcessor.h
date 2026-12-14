@@ -149,7 +149,7 @@ private:
 
     // Bypass keeps the timing: the dry input is recorded every block and, when bypassed, played back delayed by the
     // latency the host is told (the same contract Halo keeps), so toggling bypass does not shift the audio.
-    static constexpr int kBypassRing = 65536;      // power of two, far more than any latency plus a block
+    static constexpr int kBypassRing = 65536;      // power of two, must exceed the maximum latency
     std::array<std::vector<float>, 2> bypassRing;
     int bypassWrite = 0;
 

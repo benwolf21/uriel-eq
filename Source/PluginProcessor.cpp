@@ -56,6 +56,8 @@ void UrielAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     currentSampleRate = sampleRate;
     kernel.setMaximumFramesToRender ((AUAudioFrameCount) juce::jmax (1, samplesPerBlock));
     kernel.initialize (sampleRate);
+    // Apply the host oversampling setting before reporting the initial latency.
+    pushMacroParams();
     for (auto& ring : bypassRing) ring.assign ((size_t) kBypassRing, 0.0f);
     bypassWrite = 0;
     spectralEQL.reset();
@@ -167,12 +169,23 @@ void UrielAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     const int bypassLatency = kernel.oversamplerLatencySamples() + (spectral ? spectralEQL.latencySamples() : 0);
     const bool ringReady = bypassRing[0].size() == (size_t) kBypassRing;
     if (ringReady)
+    {
+        // Read while writing. A large offline block can span the entire ring.
+        const bool delayDry = bypassed && bypassLatency > 0 && bypassLatency < kBypassRing;
         for (int i = 0; i < numSamples; ++i)
         {
             const size_t at = (size_t) ((bypassWrite + i) & (kBypassRing - 1));
             bypassRing[0][at] = L[i];
             bypassRing[1][at] = stereo ? R[i] : L[i];
+            if (delayDry)
+            {
+                const size_t from = (at + kBypassRing - (size_t) bypassLatency) & (kBypassRing - 1);
+                L[i] = bypassRing[0][from];
+                if (stereo) R[i] = bypassRing[1][from];
+            }
         }
+        bypassWrite = (bypassWrite + numSamples) & (kBypassRing - 1);
+    }
 
     // Spectral EQ renders the bands (linear phase) before the kernel's character
     // stages (drive/air/dynamics/unmask/resonance). When off it is fully bypassed.
@@ -183,18 +196,6 @@ void UrielAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::
     }
 
     kernel.process (L, stereo ? R : L, stereo, (AUAudioFrameCount) numSamples, scL, scR, scStereo);
-
-    if (ringReady)
-    {
-        if (bypassed && bypassLatency > 0 && bypassLatency < kBypassRing - numSamples)
-            for (int i = 0; i < numSamples; ++i)
-            {
-                const size_t from = (size_t) ((bypassWrite + i - bypassLatency) & (kBypassRing - 1));
-                L[i] = bypassRing[0][from];
-                if (stereo) R[i] = bypassRing[1][from];
-            }
-        bypassWrite = (bypassWrite + numSamples) & (kBypassRing - 1);
-    }
 
     if (! bypassed)
     {
