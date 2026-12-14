@@ -41,12 +41,67 @@ static double run (bool linear, bool enabled)
     return levelDb (proc, sr, block);
 }
 
+// The host compensates for the declared latency even when the EQ is bypassed.
+// Give each channel a distinct, repeatable signal so a swap or one-sample slip fails.
+static bool checkBypass (double rate, bool linear, int maxBlock)
+{
+    UrielAudioProcessor proc;
+    proc.setPlayConfigDetails (2, 2, rate, maxBlock);
+    auto* mode = proc.apvts.getParameter ("spectral");
+    auto* bypass = proc.apvts.getParameter ("bypass");
+    if (! mode || ! bypass) { std::puts ("missing parameters"); return false; }
+    mode->setValueNotifyingHost (linear ? 1.0f : 0.0f);
+    bypass->setValueNotifyingHost (1.0f);
+    proc.prepareToPlay (rate, maxBlock);
+    const int delay = proc.getLatencySamples();
+    const int frames = 2 * 65536 + 691;
+    juce::AudioBuffer<float> source (2, frames + delay);
+    source.clear();
+    juce::Random random (457);
+    for (int ch = 0; ch < 2; ++ch)
+        for (int i = 0; i < frames; ++i)
+            source.setSample (ch, i, random.nextFloat() - 0.5f);
+
+    juce::MidiBuffer midi;
+    int offset = 0;
+    for (int n = 0; offset < source.getNumSamples(); ++n)
+    {
+        const int sizes[] = { maxBlock, 31, 257, 1 };
+        const int len = std::min ({ sizes[n % 4], maxBlock, source.getNumSamples() - offset });
+        juce::AudioBuffer<float> block (2, len);
+        for (int ch = 0; ch < 2; ++ch)
+            block.copyFrom (ch, 0, source, ch, offset, len);
+        proc.processBlock (block, midi);
+        if (proc.getLatencySamples() != delay) { std::printf ("latency changed from %d to %d\n", delay, proc.getLatencySamples()); return false; }
+        for (int ch = 0; ch < 2; ++ch)
+            for (int i = 0; i < len; ++i)
+            {
+                const int index = offset + i - delay;
+                const float expected = index < 0 ? 0.0f : source.getSample (ch, index);
+                if (block.getSample (ch, i) != expected)
+                {
+                    std::printf ("FAIL at %.0f Hz, linear=%d, block=%d, latency=%d, channel=%d, sample=%d\n",
+                                 rate, int (linear), len, delay, ch, offset + i);
+                    return false;
+                }
+            }
+        offset += len;
+    }
+    proc.releaseResources();
+    std::printf ("Bypass %.0f Hz, linear=%d, max block=%d, %d samples of latency verified\n",
+                 rate, int (linear), maxBlock, delay);
+    return true;
+}
+
 int main()
 {
     juce::ScopedJuceInitialiser_GUI juceInit;
     int failures = 0;
     for (const bool linear : { false, true })
     {
+        for (double rate : { 44100.0, 48000.0, 96000.0 })
+            if (! checkBypass (rate, linear, 512)) ++failures;
+        if (! checkBypass (48000.0, linear, 65536)) ++failures;
         const double on = run (linear, true), off = run (linear, false);
         const char* mode = linear ? "LINEAR" : "normal";
         const bool boosts = on > 10.0, clean = std::abs (off) < 0.5;
