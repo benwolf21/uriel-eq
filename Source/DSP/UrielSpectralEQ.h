@@ -5,10 +5,10 @@
 //  A linear-phase SPECTRAL EQ: instead of the time-domain SVF bands, it renders
 //  the EQ curve directly in the frequency domain via an STFT (windowed FFT +
 //  overlap-add). Each FFT bin is scaled by the curve's gain at that frequency,
-//  so the magnitude follows the drawn curve exactly with ZERO phase distortion
-//  (a real gain preserves each bin's phase) — the surgical, phase-perfect moves
-//  time-domain filters can't make. Costs one FFT frame of latency (reported to
-//  the host for PDC).
+//  preserving each bin's phase. Windowing spreads a tone across neighboring
+//  bins, so a steep cut can differ from the static curve at that frequency.
+//  See the Vocal Air measurements in Tools/UrielBandTests.cpp. The host
+//  compensates for one FFT frame of reported latency.
 //
 //  Hann analysis + synthesis window at 4x overlap (COLA: sum of Hann^2 = 1.5),
 //  so unity gains reconstruct the input exactly (verified by a null test). Uses
