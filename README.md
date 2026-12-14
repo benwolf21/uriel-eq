@@ -1,0 +1,60 @@
+<p align="center">
+  <img src="docs/hero.png" alt="Uriel: an equalizer plug-in with a live spectrum and up to 24 bands" width="100%">
+</p>
+
+# Uriel
+
+An equalizer plug-in for macOS that I designed and built: up to 24 bands, linear phase, dynamic EQ, and a resonance tamer that listens while it plays. Built with JUCE in C++20, as AU, VST3 and a standalone app.
+
+## Hear it
+
+A raw acoustic guitar take I recorded, first bypassed, then through Uriel. Both halves play at the same loudness, so what changes is the EQ, not the volume.
+
+https://github.com/benwolf21/uriel/raw/main/docs/uriel-ad.mp4
+
+## What it does
+
+- **Up to 24 bands** on one curve: bell, low and high shelf, low and high cut, notch and band-pass, drawn over the live spectrum.
+- **Cut slopes** from 6 dB per octave up to a 96 dB brickwall.
+- **Dynamic EQ** on any band, with its own threshold, range, attack and release.
+- **Auto Resonance** finds frequencies that ring and ducks them as they happen; Reson sets how much, Sharp sets how narrow.
+- **Linear phase:** the LINEAR button switches to a linear-phase spectral mode.
+- **Match** flattens the curve against the spectrum that is playing now.
+- **Character:** Drive (with Off, 2x, 4x, 8x or 16x oversampling), a parallel Clarity air circuit, and a dry/wet Mix.
+- **Unmask** ducks the frequencies a sidechain input is using.
+- **Auto gain** and input, output and LUFS meters (ITU-R BS.1770-4).
+- **Six factory presets:** Init, Vocal Air, Warm Master, Bright & Open, Surgical Clean and Lo-Fi Tape.
+- **Two looks:** a neon Hyperfuture look and a calm Classic one, saved with the session.
+
+<p align="center">
+  <img src="docs/1-the-curve.png" alt="The curve: up to 24 bands over the live spectrum" width="100%">
+  <img src="docs/2-character.png" alt="Character: Drive, Clarity, Reson and Mix" width="100%">
+  <img src="docs/3-two-looks.png" alt="Two looks: Hyperfuture and Classic" width="100%">
+</p>
+
+## How it's built
+
+- `Source/PluginProcessor.*`: parameters, presets, state saving and the audio path.
+- `Source/PluginEditor.*`: the whole interface, drawn in code in both looks.
+- `Source/DSP/`: the filters (TPT state-variable sections), the oversampler, Auto Resonance, Unmask, the linear-phase spectral EQ and the meters.
+- `Tools/UrielSnapshot.cpp`: plays an audio file through Uriel offline and renders its window, as one picture or as 30 frames a second plus the processed audio. Every picture and the video on this page came from it.
+
+## Build it
+
+You need CMake 3.22 or newer, Xcode's command line tools, and a [JUCE](https://github.com/juce-framework/JUCE) checkout (by default in `~/Developer/JUCE`).
+
+```bash
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_PATH=/path/to/JUCE
+cmake --build build --target Uriel_AU Uriel_VST3 Uriel_Standalone
+```
+
+The plug-ins land in `build/Uriel_artefacts/Release/`.
+
+To render a picture of Uriel playing a file, using a factory preset (0 to 5) and a look (0 = Hyperfuture, 1 = Classic):
+
+```bash
+cmake --build build --target UrielSnapshot
+build/UrielSnapshot_artefacts/Release/UrielSnapshot out.png song.wav 1 0
+```
+
+Add `--frames` and give a folder instead of `out.png` to get every frame and the processed audio.
