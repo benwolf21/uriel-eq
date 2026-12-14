@@ -4,6 +4,8 @@
 
 # Uriel EQ
 
+[![Tests](https://github.com/benwolf21/uriel-eq/actions/workflows/tests.yml/badge.svg)](https://github.com/benwolf21/uriel-eq/actions/workflows/tests.yml)
+
 An equalizer plug-in for macOS that I designed and built: up to 24 bands, linear phase, dynamic EQ, and a resonance tamer that listens while it plays. Built with JUCE in C++20, as AU, VST3 and a standalone app.
 
 ## Hear it

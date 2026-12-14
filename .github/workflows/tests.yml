@@ -1,0 +1,20 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+jobs:
+  band-tests:
+    name: Band tests (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: juce-framework/JUCE
+          ref: '8.0.12'
+          path: JUCE
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DJUCE_PATH="$GITHUB_WORKSPACE/JUCE"
+      - run: cmake --build build --target UrielBandTests -j 4
+      - run: ./build/UrielBandTests_artefacts/Release/UrielBandTests
