@@ -27,3 +27,9 @@ target_sources(UrielSnapshot PRIVATE Tools/UrielSnapshot.cpp Source/PluginProces
 target_include_directories(UrielSnapshot PRIVATE Source Source/DSP Source/UI)
 target_compile_definitions(UrielSnapshot PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JucePlugin_Name="Uriel" JucePlugin_Build_Standalone=0)
 target_link_libraries(UrielSnapshot PRIVATE juce::juce_audio_utils juce::juce_dsp juce::juce_audio_formats PUBLIC juce::juce_recommended_config_flags)
+
+juce_add_console_app(UrielBandTests PRODUCT_NAME "UrielBandTests")
+target_sources(UrielBandTests PRIVATE Tools/UrielBandTests.cpp Source/PluginProcessor.cpp Source/PluginEditor.cpp)
+target_include_directories(UrielBandTests PRIVATE Source Source/DSP Source/UI)
+target_compile_definitions(UrielBandTests PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JucePlugin_Name="Uriel" JucePlugin_Build_Standalone=0)
+target_link_libraries(UrielBandTests PRIVATE juce::juce_audio_utils juce::juce_dsp PUBLIC juce::juce_recommended_config_flags)

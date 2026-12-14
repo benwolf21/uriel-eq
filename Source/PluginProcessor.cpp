@@ -275,7 +275,7 @@ void UrielAudioProcessor::refreshSpectralGains()
         juce::SpinLock::ScopedLockType lock (bandLock);
         for (const auto& b : bands)
         {
-            if (! b.active) continue;
+            if (! b.active || ! b.enabled) continue;   // a switched-off band leaves the sound alone
             urielBandResponseDb (b.type, b.freq, b.gainDb, b.q, b.slope, currentSampleRate, logF, bandDb);
             for (int i = 0; i < nLog; ++i) sumDb[(size_t) i] += bandDb[(size_t) i];
         }
